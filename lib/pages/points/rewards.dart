@@ -1,12 +1,12 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:loyaltycustomer/constants.dart';
+import 'package:loyaltycustomer/services/api_service.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class RewardsPage extends StatefulWidget {
   final String deviceId;
-  const RewardsPage({super.key, required this.deviceId});
+  final ApiService? apiService;
+
+  const RewardsPage({super.key, required this.deviceId, this.apiService});
 
   @override
   State<RewardsPage> createState() => _RewardsPageState();
@@ -14,19 +14,24 @@ class RewardsPage extends StatefulWidget {
 
 class _RewardsPageState extends State<RewardsPage> {
   late Future<List<dynamic>> _futureRewards;
+  late final ApiService _apiService;
   final Set<int> _expanded = {}; // store reward ids with QR visible
 
   Future<List<dynamic>> _fetchRewards() async {
-    final res = await http.get(
-      Uri.parse("$serverUrl/api/v1/rewards/${widget.deviceId}"),
+    final response = await _apiService.get(
+      '/api/v1/rewards/${widget.deviceId}',
     );
-    if (res.statusCode != 200) throw Exception("Failed to load rewards");
-    return jsonDecode(res.body);
+    if (response is List) {
+      return response;
+    }
+
+    return const [];
   }
 
   @override
   void initState() {
     super.initState();
+    _apiService = widget.apiService ?? ApiService();
     _futureRewards = _fetchRewards();
   }
 

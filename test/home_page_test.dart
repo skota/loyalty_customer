@@ -45,12 +45,13 @@ void main() {
           'name': 'John Doe',
           'device_id': deviceId,
           'points': 150,
-        }
+        },
       },
     );
     // Mock programs call
-    when(() => mockApiService.get('/api/v1/loyalty_programs/$deviceId'))
-        .thenAnswer((_) async => []);
+    when(
+      () => mockApiService.get('/api/v1/loyalty_programs/$deviceId'),
+    ).thenAnswer((_) async => []);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -89,12 +90,13 @@ void main() {
           'name': 'John Doe',
           'device_id': deviceId,
           'points': 150,
-        }
+        },
       },
     );
     // Mock programs call
-    when(() => mockApiService.get('/api/v1/loyalty_programs/$deviceId'))
-        .thenAnswer((_) async => mockPrograms);
+    when(
+      () => mockApiService.get('/api/v1/loyalty_programs/$deviceId'),
+    ).thenAnswer((_) async => mockPrograms);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -107,12 +109,34 @@ void main() {
     expect(find.byType(Card), findsNWidgets(2));
   });
 
+  testWidgets('Accepts flat customer payloads from the API', (
+    WidgetTester tester,
+  ) async {
+    when(() => mockApiService.get('/api/v1/customer/$deviceId')).thenAnswer(
+      (_) async => {
+        'id': 1,
+        'name': 'John Doe',
+        'device_id': deviceId,
+        'points': 150,
+      },
+    );
+    when(
+      () => mockApiService.get('/api/v1/loyalty_programs/$deviceId'),
+    ).thenAnswer((_) async => []);
+
+    await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(find.text('John Doe'), findsOneWidget);
+    expect(find.text('150 pts'), findsOneWidget);
+    expect(find.text('No loyalty programs joined yet.'), findsOneWidget);
+  });
+
   testWidgets('Shows error message when API fails', (
     WidgetTester tester,
   ) async {
-    when(() => mockApiService.get(any())).thenThrow(
-      Exception('Network error'),
-    );
+    when(() => mockApiService.get(any())).thenThrow(Exception('Network error'));
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -123,4 +147,3 @@ void main() {
     );
   });
 }
-
